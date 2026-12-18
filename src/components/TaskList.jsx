@@ -1,13 +1,20 @@
-// src/components/TaskList.jsx (Hasil Vibe Coding Terverifikasi)
+// src/components/TaskList.jsx (Iterasi 2 + pencarian Iterasi 3)
 import { useState } from 'react';
+import SearchBar from './SearchBar';
 
 function TaskList({ tasks, onToggleTask, onDeleteTask }) {
   const [filter, setFilter] = useState('Semua');
+  const [query, setQuery] = useState('');
+
+  const kataKunci = query.trim().toLowerCase();
 
   const filteredTasks = tasks.filter((task) => {
-    if (filter === 'Aktif') return !task.completed;
-    if (filter === 'Selesai') return task.completed;
-    return true;
+    const lolosStatus =
+      filter === 'Aktif' ? !task.completed :
+      filter === 'Selesai' ? task.completed :
+      true;
+    const lolosCari = task.title.toLowerCase().includes(kataKunci);
+    return lolosStatus && lolosCari;
   });
 
   const completedCount = tasks.filter((t) => t.completed).length;
@@ -31,6 +38,8 @@ function TaskList({ tasks, onToggleTask, onDeleteTask }) {
           {completedCount} dari {tasks.length} selesai
         </span>
       </div>
+
+      <SearchBar value={query} onChange={setQuery} />
 
       {filteredTasks.length === 0 ? (
         <p className="kosong">Tidak ada tugas pada kategori ini.</p>
